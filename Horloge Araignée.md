@@ -1,0 +1,1 @@
+Touche pour le plein écran · l’écran reste allumé
