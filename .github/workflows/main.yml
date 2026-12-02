@@ -1,4 +1,5 @@
 
+
 name: Build Spider Clock APK
 
 on:
@@ -21,21 +22,29 @@ jobs:
           distribution: temurin
           java-version: '17'
 
+      - name: Install Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
       - name: Extract Android project
         run: |
           mkdir android-project
           unzip -q Horloge_Araignee_Android_GitHub.zip -d android-project
 
-      - name: Build APK
+      - name: Find Android project
+        id: project
         run: |
-          GRADLEW=$(find android-project -type f -name gradlew | head -n 1)
-          if [ -z "$GRADLEW" ]; then
-            echo "Gradle wrapper introuvable"
+          SETTINGS=$(find android-project -type f \( -name settings.gradle -o -name settings.gradle.kts \) | head -n 1)
+          if [ -z "$SETTINGS" ]; then
+            echo "Projet Android introuvable"
             exit 1
           fi
-          cd "$(dirname "$GRADLEW")"
-          chmod +x gradlew
-          ./gradlew assembleDebug
+          echo "dir=$(dirname "$SETTINGS")" >> "$GITHUB_OUTPUT"
+
+      - name: Build APK
+        run: |
+          gradle --no-daemon -p "${{ steps.project.outputs.dir }}" assembleDebug
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
